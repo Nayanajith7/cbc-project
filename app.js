@@ -2,10 +2,10 @@
 import express, { json } from "express";
 import mongoose from "mongoose";
 import bodyParser from "body-parser";
-import Student from "./models/student.js";
-import studentRouter from "./routers/studentRouter.js";
 import userRouter from "./routers/userRouter.js";
 import jwt from "jsonwebtoken";
+import productrouter from "./routers/productRouter.js";
+
 
 const app=express();
 
@@ -39,9 +39,9 @@ app.use(
 )
 
 
+app.use("/api/products",productrouter);
 
-
-app.use("/users",userRouter);
+app.use("/api/users",userRouter);
 
 const connectionString = "mongodb://localhost:27017";
 mongoose.connect(connectionString).then(
@@ -54,63 +54,9 @@ mongoose.connect(connectionString).then(
     }
 )
 
-app.use("/students",studentRouter);
-
-// // const studentSchema = new mongoose.Schema({ 
-// //     name : String,
-// //     age : Number,
-// //     email: String,
-// //     mark :Number
-// // })
-
-// // const Student =mongoose.model("student",studentSchema);
-
-
-app.get("/",(req,res)=>{
-    Student.find().then(
-        
-        (students)=>{
-            res.json(students)
-        }
-
-    ).catch(()=>
-    {
-        res.json({
-            message:"fail stech"
-        })
-    }
-    )
-}
-)
-   
 
 
 
-app.post("/",(req,res)=>{
-    console.log(req.body)
-    const student = new Student(
-        {
-            name : req.body.name,
-            age : req.body.age,
-            email: req.body.email,
-            mark : req.body.mark
-        }
-    )
-    student.save().then(()=>
-    {
-        res.json(
-                    {
-                     message : "student saved success.."
-                    }
-                )
-    }
-    ).catch(()=>
-    {
-        console.log("Faild...")
-
-    }
-    )
-})
 
 
 app.delete("/",()=>{

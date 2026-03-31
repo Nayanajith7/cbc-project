@@ -7,10 +7,18 @@ export function createUser(req,res){
     const salt = bcrypt.genSaltSync(10);
     const passwordhash = bcrypt.hashSync(req.body.password,salt);
 
+    // if(req.body.role == "admin"){
+    //     if(user.req.body.role != "admin"){
+    //         return res.status(403).json({
+    //             message : "only admin can create admin user"
+    //         })
+    //     }
+    // }
     const userData = {
         firstName : req.body.firstName,
         lastName : req.body.lastName,
         email : req.body.email,
+        role : req.body.role,
         password : passwordhash,
         salt:salt
 
@@ -79,4 +87,16 @@ export function loginUser(req,res){
             console.log("not user..")
         })
 
+}
+
+export function isAdmin(req){
+    if(req.user===null ){
+       return false;
+          
+    }
+    if(req.user.role === "admin"){
+        return true;
+    }else{
+        return false;
+    }
 }
