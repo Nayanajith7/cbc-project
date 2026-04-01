@@ -1,28 +1,27 @@
-import './App.css'
-import ProductCart from './component/productCart'
-import SuperProduct from './component/supperProduct'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import HomePage from "./pages/homePage";
+import LoginPage from "./pages/loginPage";
+import RegisterPage from "./pages/registerPage";
+import AdminPage from "./pages/adminPage";
+
 
 function App() {
   return (
-    <div className="w-full h-screen bg-blue-200 flex">
+    <BrowserRouter>
+    <div className="border border-red-500">
+  
+      <Routes>
 
-      {/* Left Color Bar */}
-      
-        <div className="w-[600px] h-[900px] bg-gray-800 ml-2 flex justify-around items-center">
-        <div className="w-[75px] h-[75px] bg-yellow-500"></div>
-        <div className="w-[75px] h-[75px] bg-red-700"></div>
-        <div className="w-[75px] h-[75px] bg-green-500"></div>
-        <div className="w-[75px] h-[75px] bg-purple-500"></div>
-        <div className="w-[75px] h-[75px] bg-pink-500"></div>
-        <div className="w-[75px] h-[75px] bg-orange-500"></div>
+        <Route path="/" element={<HomePage />} />
+
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+      </Routes>
       </div>
-
-      {/* Main Black Area */}
-      
-      
-
-    </div>
-  )
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
