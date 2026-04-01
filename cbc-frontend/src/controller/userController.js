@@ -1,7 +1,9 @@
-import user from "../models/user.js";
+import user from "../../../models/user.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 
+dotenv.config()
 export function createUser(req,res){
 
     const salt = bcrypt.genSaltSync(10);
@@ -67,7 +69,7 @@ export function loginUser(req,res){
                             isemailVarify:user.isemailValid,
                             image:user.image
 
-                        },"cbc 6501"
+                        },process.env.JWT_SECRET,
                     )
 
                     res.json({

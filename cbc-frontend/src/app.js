@@ -2,9 +2,13 @@
 import express, { json } from "express";
 import mongoose from "mongoose";
 import bodyParser from "body-parser";
-import userRouter from "./routers/userRouter.js";
+import userRouter from "./cbc-frontend/src/routers/userRouter.js";
 import jwt from "jsonwebtoken";
-import productrouter from "./routers/productRouter.js";
+import productrouter from "./cbc-frontend/src/routers/productRouter.js";
+import dotenv from "dotenv"
+
+dotenv.config()
+
 
 
 const app=express();
@@ -43,7 +47,7 @@ app.use("/api/products",productrouter);
 
 app.use("/api/users",userRouter);
 
-const connectionString = "mongodb://localhost:27017";
+const connectionString =process.env.MONGO_URL
 mongoose.connect(connectionString).then(
     ()=>{
         console.log("DataBase Connected....")

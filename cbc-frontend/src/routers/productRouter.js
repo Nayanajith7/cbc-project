@@ -8,4 +8,6 @@ productrouter.get("/", getProducts);
 productrouter.delete("/:productId", deleteProduct);
 productrouter.put("/:productId", updateProduct);
 productrouter.get("/:productId",getProductById);
+
+
 export default productrouter;
