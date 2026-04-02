@@ -1,4 +1,4 @@
-import user from "../../../models/user.js";
+import user from "../models/user.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
@@ -29,15 +29,18 @@ export function createUser(req,res){
 
 
 
-    const newUser =new user(userData)
+    const newUser =new user(userData
+    )
 
     newUser.save().then(()=>{
         res.json({
             Message : "user created!.."
         })
-    }).catch(()=>{
-        res.json({
-            Message : "use not created!..."
+    }).catch((err)=>{
+        console.log("User creation error:", err)
+        res.status(500).json({
+            Message : "User not created!",
+            error: err.message
         })
     })
 }
@@ -45,6 +48,15 @@ export function createUser(req,res){
 export function loginUser(req,res){
     const email=req.body.email
     const password=req.body.password
+
+    console.log("Login attempt for email:", email)
+    console.log("DB Name:", user.db.name)
+    console.log("Collection:", user.collection.name)
+
+    // Debug: list all users in DB
+    user.find({}).then((allUsers) => {
+        console.log("All users in DB:", allUsers.map(u => u.email))
+    })
 
     user.findOne({
         email : email
@@ -69,12 +81,16 @@ export function loginUser(req,res){
                             isemailVarify:user.isemailValid,
                             image:user.image
 
-                        },process.env.JWT_SECRET,
+                        },
+                        process.env.JWT_SECRET,
+                        { expiresIn: "1d" }
                     )
 
                     res.json({
                         token :token,
-                        message : "login successful..."
+                        message : "login successful...",
+                        role : user.role,
+
                     })
                 }else{
                     res.status(404).json({
@@ -84,15 +100,19 @@ export function loginUser(req,res){
                 }
             }
         }
-        ).catch((user)=>
+        ).catch((err)=>
         {
-            console.log("not user..")
+            console.log("DB error during login:", err)
+            res.status(500).json({
+                message: "Internal server error",
+                error: err.message
+            })
         })
 
 }
 
 export function isAdmin(req){
-    if(req.user===null ){
+    if(req.user == null ){
        return false;
           
     }

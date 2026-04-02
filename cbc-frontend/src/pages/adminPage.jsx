@@ -1,66 +1,25 @@
-export default function AdminPage() {
-  return (
-    <div
-  className="flex h-screen bg-cover bg-center"
-  style={{ backgroundImage: "url('/image.jpg')" }}
->
-
-      {/* Sidebar */}
-      <div className="w-64 bg-gray-900 text-white p-5">
-        <h1 className="text-2xl font-bold mb-8">Admin Panel</h1>
-
-        <ul className="space-y-4">
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">
-            Dashboard
-          </li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">
-            Products
-          </li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">
-            Orders
-          </li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">
-            Users
-          </li>
-          <li className="hover:bg-gray-700 p-2 rounded cursor-pointer">
-            Settings
-          </li>
-        </ul>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 p-8">
-
-        {/* Top Bar */}
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold">Dashboard</h2>
-          <button className="bg-red-500 text-white px-4 py-2 rounded">
-            Logout
-          </button>
+import { Link, Route, Routes } from "react-router-dom";
+import { FaBoxArchive } from "react-icons/fa6";
+import { FaShoppingCart } from "react-icons/fa";
+import { FaUserPlus } from "react-icons/fa";
+import { IoSettingsOutline } from "react-icons/io5";
+export default function AdminPage(){
+    return(
+        <div className="w-full h-screen flex">
+            <div className="w-[300px] h-full flex flex-col items-center">
+              <span className="text-2xl font-bold my-4">Admin Dashboard</span>
+                <Link className="flex flex-row h-[60px] w-full border p-[20px] items-center text-2xl  gap-[25px]" to="/admin/products"><FaBoxArchive className="text-blue-300" /> Products</Link>
+                <Link className="flex flex-row h-[60px] w-full border p-[20px] items-center text-2xl gap-[25px]" to="/admin/orders"><FaShoppingCart className="text-blue-300" />Orders</Link>
+                <Link className="flex flex-row h-[60px] w-full border p-[20px] items-center text-2xl gap-[25px]" to="/admin/users"><FaUserPlus className="text-blue-300" />Users</Link>
+                <Link className="flex flex-row h-[60px] w-full border p-[20px] items-center text-2xl gap-[25px]" to="/admin/settings"><IoSettingsOutline className="text-blue-300" />Settings</Link>
+            </div>
+            <div className="w-[calc(100%-300px)] h-full">
+                <Routes path="/*">
+                    <Route path="/" element={<h1>Dashboard</h1>}/>
+                    <Route path="/products" element={<h1>Products</h1>}/>
+                    <Route path="/orders" element={<h1>Orders</h1>}/>
+                </Routes>
+            </div>
         </div>
-
-        {/* Dashboard Cards */}
-        <div className="grid grid-cols-3 gap-6">
-
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-500">Total Products</h3>
-            <p className="text-2xl font-bold">120</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-500">Total Orders</h3>
-            <p className="text-2xl font-bold">80</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-500">Total Users</h3>
-            <p className="text-2xl font-bold">45</p>
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-  )
+    )
 }
