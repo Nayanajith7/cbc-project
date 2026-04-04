@@ -8,7 +8,7 @@ import { Toaster } from "react-hot-toast";
 function App() {
   return (
     <BrowserRouter>
-    <div className="border border-red-500">
+    <div>
     <Toaster position="top-right"/>
       <Routes>
 
