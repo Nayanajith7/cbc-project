@@ -1,11 +1,13 @@
-
 import axios from "axios";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import UploadFile from "../../assets/utils/mediaUpload";
 
 export default function AddProductsAdmin() {
 
   const navigate = useNavigate();
+
+  const [images, setImages] = useState([]);
 
   const [formData, setFormData] = useState({
     productId: "",
@@ -13,7 +15,6 @@ export default function AddProductsAdmin() {
     altName: "",
     lablledPrice: "",
     price: "",
-    image: "",
     description: "",
     stock: "",
     isAvailable: "true",
@@ -22,34 +23,46 @@ export default function AddProductsAdmin() {
 
   function handleChange(e){
     const {name,value} = e.target;
-    setFormData((prev)=>({...prev,[name]:value}))
+    setFormData((prev)=>({
+      ...prev,
+      [name]:value
+    }));
   }
 
   async function handleSubmit(){
 
-    const token = localStorage.getItem("token");
-
-    if(!token){
-      window.location.href="/login";
-      return;
-    }
-
-    const productData = {
-      productId : formData.productId,
-      name : formData.name,
-      altName : formData.altName
-        ? formData.altName.split(",").map(n => n.trim())
-        : [],
-      lablledPrice : Number(formData.lablledPrice),
-      price : Number(formData.price),
-      image : formData.image ? [formData.image] : [],
-      description : formData.description,
-      stock : Number(formData.stock),
-      isAvailable : formData.isAvailable === "true",
-      category : formData.category
-    };
-
     try{
+
+      const token = localStorage.getItem("token");
+
+      if(!token){
+        window.location.href="/login";
+        return;
+      }
+
+      // upload images to supabase
+      const promisesArray = [];
+
+      for(let i=0;i<images.length;i++){
+        promisesArray.push(UploadFile(images[i]));
+      }
+
+      const imageUrls = await Promise.all(promisesArray);
+
+      const productData = {
+        productId : formData.productId,
+        name : formData.name,
+        altName : formData.altName
+          ? formData.altName.split(",").map(n => n.trim())
+          : [],
+        lablledPrice : Number(formData.lablledPrice),
+        price : Number(formData.price),
+        image : imageUrls,
+        description : formData.description,
+        stock : Number(formData.stock),
+        isAvailable : formData.isAvailable === "true",
+        category : formData.category
+      };
 
       const response = await axios.post(
         `${import.meta.env.VITE_BACKEND_URL}/api/products`,
@@ -62,28 +75,35 @@ export default function AddProductsAdmin() {
       );
 
       alert(response.data.message);
+
       navigate("/admin/products");
 
     }catch(error){
 
-      console.log(error.response?.data || error.message);
+      console.log(error);
 
       alert(
         error.response?.data?.message ||
         "Failed to add product"
       );
     }
+
   }
 
   return (
-    <div className="w-full min-h-screen flex justify-center items-center bg-gray-50 p-4">
 
-      <div className="w-full max-w-[800px] border border-gray-400 rounded-xl p-10 bg-white shadow-sm">
+    <div className="w-full min-h-screen flex justify-center items-center bg-gray-100 p-6">
+
+      <div className="w-full max-w-[800px] bg-white border rounded-xl p-10 shadow">
+
+        <h1 className="text-2xl font-bold mb-6 text-center">
+          Add New Product
+        </h1>
 
         <div className="flex flex-wrap gap-4">
 
-          <div className="flex-1 min-w-[250px] flex flex-col">
-            <label className="font-bold text-sm">Product ID</label>
+          <div className="flex flex-col flex-1 min-w-[250px]">
+            <label className="font-semibold">Product ID</label>
             <input
               type="text"
               name="productId"
@@ -93,8 +113,8 @@ export default function AddProductsAdmin() {
             />
           </div>
 
-          <div className="flex-1 min-w-[250px] flex flex-col">
-            <label className="font-bold text-sm">Product Name</label>
+          <div className="flex flex-col flex-1 min-w-[250px]">
+            <label className="font-semibold">Product Name</label>
             <input
               type="text"
               name="name"
@@ -104,20 +124,20 @@ export default function AddProductsAdmin() {
             />
           </div>
 
-          <div className="w-full flex flex-col">
-            <label className="font-bold text-sm">Alternative Names</label>
+          <div className="flex flex-col w-full">
+            <label className="font-semibold">Alternative Names</label>
             <input
               type="text"
               name="altName"
               value={formData.altName}
               onChange={handleChange}
-              className="border p-2 rounded"
               placeholder="name1, name2"
+              className="border p-2 rounded"
             />
           </div>
 
-          <div className="flex-1 flex flex-col">
-            <label className="font-bold text-sm">Labelled Price</label>
+          <div className="flex flex-col flex-1">
+            <label className="font-semibold">Labelled Price</label>
             <input
               type="number"
               name="lablledPrice"
@@ -127,8 +147,8 @@ export default function AddProductsAdmin() {
             />
           </div>
 
-          <div className="flex-1 flex flex-col">
-            <label className="font-bold text-sm">Price</label>
+          <div className="flex flex-col flex-1">
+            <label className="font-semibold">Price</label>
             <input
               type="number"
               name="price"
@@ -138,19 +158,18 @@ export default function AddProductsAdmin() {
             />
           </div>
 
-          <div className="w-full flex flex-col">
-            <label className="font-bold text-sm">Image URL</label>
+          <div className="flex flex-col w-full">
+            <label className="font-semibold">Upload Images</label>
             <input
-              type="text"
-              name="image"
-              value={formData.image}
-              onChange={handleChange}
+              type="file"
+              multiple
+              onChange={(e)=>setImages(e.target.files)}
               className="border p-2 rounded"
             />
           </div>
 
-          <div className="w-full flex flex-col">
-            <label className="font-bold text-sm">Description</label>
+          <div className="flex flex-col w-full">
+            <label className="font-semibold">Description</label>
             <textarea
               name="description"
               value={formData.description}
@@ -159,8 +178,8 @@ export default function AddProductsAdmin() {
             />
           </div>
 
-          <div className="flex-1 flex flex-col">
-            <label className="font-bold text-sm">Stock</label>
+          <div className="flex flex-col flex-1">
+            <label className="font-semibold">Stock</label>
             <input
               type="number"
               name="stock"
@@ -170,8 +189,8 @@ export default function AddProductsAdmin() {
             />
           </div>
 
-          <div className="flex-1 flex flex-col">
-            <label className="font-bold text-sm">Is Available</label>
+          <div className="flex flex-col flex-1">
+            <label className="font-semibold">Availability</label>
             <select
               name="isAvailable"
               value={formData.isAvailable}
@@ -183,8 +202,8 @@ export default function AddProductsAdmin() {
             </select>
           </div>
 
-          <div className="w-full flex flex-col">
-            <label className="font-bold text-sm">Category</label>
+          <div className="flex flex-col w-full">
+            <label className="font-semibold">Category</label>
             <select
               name="category"
               value={formData.category}
@@ -204,14 +223,14 @@ export default function AddProductsAdmin() {
 
           <Link
             to="/admin/products"
-            className="w-[180px] h-[45px] bg-black text-white rounded flex items-center justify-center"
+            className="bg-black text-white px-6 py-2 rounded"
           >
             Cancel
           </Link>
 
           <button
             onClick={handleSubmit}
-            className="w-[180px] h-[45px] bg-green-600 text-white rounded"
+            className="bg-green-600 text-white px-6 py-2 rounded"
           >
             Add Product
           </button>
@@ -221,6 +240,6 @@ export default function AddProductsAdmin() {
       </div>
 
     </div>
+
   );
 }
-
