@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { cache } from "react";
 
 
 const url="https://cynwumrxijkxryvcpsxp.supabase.co";
@@ -19,7 +18,8 @@ export default function UploadFile(file){
             cacheControl:"3600",
             upsert:false
         }).then((response)=>{
-            const publicUrl = supabase.storage.from("images").getPublicUrl(fileName).publicUrl;
+            const { data } = supabase.storage.from("images").getPublicUrl(fileName);
+            const publicUrl = data.publicUrl;
             console.log("File uploaded successfully. Public URL:", publicUrl);
             resolve(publicUrl);
         }).catch((error)=>{

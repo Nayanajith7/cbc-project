@@ -5,6 +5,7 @@ import { FaUserPlus } from "react-icons/fa";
 import { IoSettingsOutline } from "react-icons/io5";
 import ProductsAdmin from "./admin/productsAdmin";
 import AddProductsAdmin from "./admin/addProductsAdmin";
+import UpdateProducts from "./admin/updateProducts";
 
 
 export default function AdminPage(){
@@ -24,6 +25,7 @@ export default function AdminPage(){
                     <Route path="/products" element={<ProductsAdmin />}/>
                     <Route path="/orders" element={<h1>Orders</h1>}/>
                     <Route path="/products/new" element={<AddProductsAdmin/>}/>
+                    <Route path="/updateProducts" element={<UpdateProducts/>}/>
                 </Routes>
             </div>
         </div>

@@ -8,6 +8,7 @@ export default function AddProductsAdmin() {
   const navigate = useNavigate();
 
   const [images, setImages] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     productId: "",
@@ -21,55 +22,57 @@ export default function AddProductsAdmin() {
     category: "cosmetics"
   });
 
-  function handleChange(e){
-    const {name,value} = e.target;
-    setFormData((prev)=>({
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
       ...prev,
-      [name]:value
+      [name]: value
     }));
   }
 
-  async function handleSubmit(){
+  async function handleSubmit() {
 
-    try{
+    try {
+
+      setIsLoading(true);
 
       const token = localStorage.getItem("token");
 
-      if(!token){
-        window.location.href="/login";
+      if (!token) {
+        window.location.href = "/login";
         return;
       }
 
       // upload images to supabase
       const promisesArray = [];
 
-      for(let i=0;i<images.length;i++){
+      for (let i = 0; i < images.length; i++) {
         promisesArray.push(UploadFile(images[i]));
       }
 
       const imageUrls = await Promise.all(promisesArray);
 
       const productData = {
-        productId : formData.productId,
-        name : formData.name,
-        altName : formData.altName
+        productId: formData.productId,
+        name: formData.name,
+        altName: formData.altName
           ? formData.altName.split(",").map(n => n.trim())
           : [],
-        lablledPrice : Number(formData.lablledPrice),
-        price : Number(formData.price),
-        image : imageUrls,
-        description : formData.description,
-        stock : Number(formData.stock),
-        isAvailable : formData.isAvailable === "true",
-        category : formData.category
+        lablledPrice: Number(formData.lablledPrice),
+        price: Number(formData.price),
+        image: imageUrls,
+        description: formData.description,
+        stock: Number(formData.stock),
+        isAvailable: formData.isAvailable === "true",
+        category: formData.category
       };
 
       const response = await axios.post(
         `${import.meta.env.VITE_BACKEND_URL}/api/products`,
         productData,
         {
-          headers:{
-            Authorization:`Bearer ${token}`
+          headers: {
+            Authorization: `Bearer ${token}`
           }
         }
       );
@@ -78,7 +81,7 @@ export default function AddProductsAdmin() {
 
       navigate("/admin/products");
 
-    }catch(error){
+    } catch (error) {
 
       console.log(error);
 
@@ -86,6 +89,9 @@ export default function AddProductsAdmin() {
         error.response?.data?.message ||
         "Failed to add product"
       );
+
+    } finally {
+      setIsLoading(false);
     }
 
   }
@@ -93,6 +99,14 @@ export default function AddProductsAdmin() {
   return (
 
     <div className="w-full min-h-screen flex justify-center items-center bg-gray-100 p-6">
+
+      {/* Full-screen loading overlay */}
+      {isLoading && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black bg-opacity-50">
+          <div className="w-16 h-16 border-4 border-white border-t-green-400 rounded-full animate-spin"></div>
+          <p className="mt-4 text-white text-lg font-semibold">Uploading product...</p>
+        </div>
+      )}
 
       <div className="w-full max-w-[800px] bg-white border rounded-xl p-10 shadow">
 
@@ -163,7 +177,7 @@ export default function AddProductsAdmin() {
             <input
               type="file"
               multiple
-              onChange={(e)=>setImages(e.target.files)}
+              onChange={(e) => setImages(e.target.files)}
               className="border p-2 rounded"
             />
           </div>
@@ -230,9 +244,17 @@ export default function AddProductsAdmin() {
 
           <button
             onClick={handleSubmit}
-            className="bg-green-600 text-white px-6 py-2 rounded"
+            disabled={isLoading}
+            className="bg-green-600 text-white px-6 py-2 rounded flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            Add Product
+            {isLoading ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                Uploading...
+              </>
+            ) : (
+              "Add Product"
+            )}
           </button>
 
         </div>

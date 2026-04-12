@@ -1,0 +1,226 @@
+import React, { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import UploadFile from "../../assets/utils/mediaUpload";
+import axios from "axios";
+
+export default function UpdateProducts() {
+
+  const location = useLocation();
+  const product = location.state?.product;
+
+  const navigate = useNavigate();
+
+  const [images, setImages] = useState([]);
+
+  const [formData, setFormData] = useState({
+    productId: product?.productId || "",
+    name: product?.name || "",
+    altName: product?.altName?.join(",") || "",
+    lablledPrice: product?.lablledPrice || "",
+    price: product?.price || "",
+    description: product?.description || "",
+    stock: product?.stock || "",
+    isAvailable: product?.isAvailable ? "true" : "false",
+    category: product?.category || "cosmetics"
+  });
+
+  function handleChange(e){
+    const {name,value} = e.target;
+
+    setFormData((prev)=>({
+      ...prev,
+      [name]:value
+    }));
+  }
+
+  async function handleSubmit(){
+
+    try{
+
+      const token = localStorage.getItem("token");
+
+      if(!token){
+        window.location.href="/login";
+        return;
+      }
+
+      let imageUrls = product?.image || [];
+
+      if(images.length > 0){
+
+        const promisesArray = [];
+
+        for(let i=0;i<images.length;i++){
+          promisesArray.push(UploadFile(images[i]));
+        }
+
+        imageUrls = await Promise.all(promisesArray);
+      }
+
+      const productData = {
+        productId : formData.productId,
+        name : formData.name,
+        altName : formData.altName
+          ? formData.altName.split(",").map(n => n.trim())
+          : [],
+        lablledPrice : Number(formData.lablledPrice),
+        price : Number(formData.price),
+        image : imageUrls,
+        description : formData.description,
+        stock : Number(formData.stock),
+        isAvailable : formData.isAvailable === "true",
+        category : formData.category
+      };
+
+      const response = await axios.put(
+        `${import.meta.env.VITE_BACKEND_URL}/api/products/${product._id}`,
+        productData,
+        {
+          headers:{
+            Authorization:`Bearer ${token}`
+          }
+        }
+      );
+
+      alert(response.data.message);
+
+      navigate("/admin/products");
+
+    }catch(error){
+
+      console.log(error);
+
+      alert(
+        error.response?.data?.message ||
+        "Failed to update product"
+      );
+
+    }
+
+  }
+
+  return (
+
+    <div className="w-full min-h-screen flex justify-center items-center bg-gray-100 p-6">
+
+      <div className="w-full max-w-[800px] bg-white border rounded-xl p-10 shadow">
+
+        <h1 className="text-2xl font-bold mb-6 text-center">
+          Update Product
+        </h1>
+
+        <div className="flex flex-wrap gap-4">
+
+          <div className="flex flex-col flex-1 min-w-[250px]">
+            <label>Product ID</label>
+            <input
+            disabled
+              type="text"
+              name="productId"
+              value={formData.productId}
+              onChange={handleChange}
+              className="border p-2 rounded"
+            />
+          </div>
+
+          <div className="flex flex-col flex-1 min-w-[250px]">
+            <label>Product Name</label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              className="border p-2 rounded"
+            />
+          </div>
+
+          <div className="flex flex-col w-full">
+            <label>Alternative Names</label>
+            <input
+              type="text"
+              name="altName"
+              value={formData.altName}
+              onChange={handleChange}
+              className="border p-2 rounded"
+            />
+          </div>
+
+          <div className="flex flex-col flex-1">
+            <label>Labelled Price</label>
+            <input
+              type="number"
+              name="lablledPrice"
+              value={formData.lablledPrice}
+              onChange={handleChange}
+              className="border p-2 rounded"
+            />
+          </div>
+
+          <div className="flex flex-col flex-1">
+            <label>Price</label>
+            <input
+              type="number"
+              name="price"
+              value={formData.price}
+              onChange={handleChange}
+              className="border p-2 rounded"
+            />
+          </div>
+
+          <div className="flex flex-col w-full">
+            <label>Upload Images</label>
+            <input
+              type="file"
+              multiple
+              onChange={(e)=>setImages(e.target.files)}
+              className="border p-2 rounded"
+            />
+          </div>
+
+          <div className="flex flex-col w-full">
+            <label>Description</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              className="border p-2 rounded h-[100px]"
+            />
+          </div>
+
+          <div className="flex flex-col flex-1">
+            <label>Stock</label>
+            <input
+              type="number"
+              name="stock"
+              value={formData.stock}
+              onChange={handleChange}
+              className="border p-2 rounded"
+            />
+          </div>
+
+        </div>
+
+        <div className="flex justify-center gap-4 mt-8">
+
+          <Link
+            to="/admin/products"
+            className="bg-black text-white px-6 py-2 rounded"
+          >
+            Cancel
+          </Link>
+
+          <button
+            onClick={handleSubmit}
+            className="bg-green-600 text-white px-6 py-2 rounded"
+          >
+            Update Product
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  );
+}
