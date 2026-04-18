@@ -14,20 +14,23 @@ export default function UploadFile(file){
         const timestamp=new Date().getTime();
         const fileName=timestamp+"-"+file.name;
 
-        supabase.storage.from("images").upload(fileName,file,{
-            cacheControl:"3600",
-            upsert:false
-        }).then((response)=>{
-            const { data } = supabase.storage.from("images").getPublicUrl(fileName);
-            const publicUrl = data.publicUrl;
+        supabase.storage.from("images").upload(fileName, file, {
+            cacheControl: "3600",
+            upsert: false
+        }).then(({ data, error }) => {
+            if (error) {
+                console.error("Error uploading file:", error);
+                reject(error);
+                return;
+            }
+            const { data: urlData } = supabase.storage.from("images").getPublicUrl(fileName);
+            const publicUrl = urlData.publicUrl;
             console.log("File uploaded successfully. Public URL:", publicUrl);
             resolve(publicUrl);
         }).catch((error)=>{
             console.error("Error uploading file:", error);
             reject(error);
         });
-    }
-
-    );
+    });
     return promise;
 }

@@ -1,34 +1,31 @@
-import './productCart.css';
-function ProductCart({ name, price, image }) {
-  return (
-    <div className="max-w-sm bg-white rounded-xl shadow-md overflow-hidden border">
+import { Link } from "react-router-dom"
 
-      {/* Product Image */}
-      <img
-        src={image}
-        alt={name}
-        className="w-full h-48 object-cover"
-      />
+export default function ProductCart(props){
+    const product=props.product
+    return(
+    <Link to={"/overveiw/"+product.productId} className="w-[300px] h-[400px] shrink-0 shadow-2xl rounded-2xl overflow-hidden">
+         <img src={product.image[0]} className="w-full h-[275px] object-cover"/>
+         <div className="w-full h-[125px] flex flex-col p-[3px]">
+            <span className="text-gray-400 text-[12px]">{product.productId}</span>
+            <h1 className="text-xl font-bold">{product.name}{" "}
+                <span className="text-gray-500 text-[14px]">
+                    {product.category}
+                </span>
+            </h1>
+            
+            <span>
+                {
+                product.lablledPrice > product.price?(
+                <p>
+                    <span className="line-through mr-[10px]">Rs: {product.lablledPrice.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} /=</span>
+                    <span>Rs: {product.price.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} /=</span>
 
-      {/* Product Details */}
-      <div className="p-4">
+                </p>):(<span>{product.price.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})} /=</span>)
+                }
+            </span>
+         
+         </div>
 
-        <h2 className="text-lg font-semibold text-gray-700">
-          {name}
-        </h2>
-
-        <p className="text-green-600 text-xl font-bold mt-2">
-          {price}
-          <span className="text-gray-400 text-sm"> /=</span>
-        </p>
-
-        <button className="mt-4 w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg">
-          View more
-        </button>
-
-      </div>
-    </div>
-  )
+    </Link>
+    )
 }
-
-export default ProductCart

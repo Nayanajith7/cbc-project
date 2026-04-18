@@ -177,7 +177,7 @@ export default function AddProductsAdmin() {
             <input
               type="file"
               multiple
-              onChange={(e) => setImages(e.target.files)}
+              onChange={(e) => setImages(Array.from(e.target.files))}
               className="border p-2 rounded"
             />
           </div>

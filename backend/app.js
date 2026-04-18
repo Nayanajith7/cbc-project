@@ -6,6 +6,8 @@ import cors from "cors";
 
 import userRouter from "./routers/userRouter.js";
 import productRouter from "./routers/productRouter.js";
+import orderRouter from "./routers/orderRouter.js";
+
 
 dotenv.config();
 
@@ -48,7 +50,7 @@ app.use((req, res, next) => {
 
 app.use("/api/products", productRouter);
 app.use("/api/users", userRouter);
-
+app.use("/api/orders", orderRouter);
 const connectionString = process.env.MONGO_URL;
 
 mongoose.connect(connectionString).then(() => {
